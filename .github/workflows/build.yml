@@ -9,6 +9,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
         run: brew install xcodegen
+      - name: Build TinyASR for iOS
+        run: |
+          rustup target add aarch64-apple-ios
+          git clone --depth 1 https://github.com/dkaraush/tinyasr.git /tmp/tinyasr
+          cd /tmp/tinyasr && cargo build --release --features c-api --target aarch64-apple-ios
+          mkdir -p $GITHUB_WORKSPACE/Vendor/tinyasr/include $GITHUB_WORKSPACE/Vendor/tinyasr/lib
+          cp include/tinyasr.h $GITHUB_WORKSPACE/Vendor/tinyasr/include/
+          cp target/aarch64-apple-ios/release/libtinyasr.a $GITHUB_WORKSPACE/Vendor/tinyasr/lib/
+          gzip -dc models/en-fa.tzf.gz > $GITHUB_WORKSPACE/Keyboard/en-fa.tzf
+          gzip -dc models/silero_vad.onnx.gz > $GITHUB_WORKSPACE/Keyboard/silero_vad.onnx
       - name: Generate project
         run: xcodegen generate
       - name: Build unsigned
