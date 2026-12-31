@@ -25,3 +25,4 @@ targets:
         HEADER_SEARCH_PATHS: Vendor/tinyasr/include
         LIBRARY_SEARCH_PATHS: Vendor/tinyasr/lib
         OTHER_LDFLAGS: [-ltinyasr, -lc++, -framework, Security, -framework, SystemConfiguration]
+        SWIFT_OBJC_BRIDGING_HEADER: Keyboard/BridgingHeader.h
