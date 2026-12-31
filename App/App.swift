@@ -29,11 +29,22 @@ struct ContentView: View {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.record, mode: .measurement); try? session.setActive(true)
         pcm = Data()
-        let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false)!
-        engine.inputNode.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
-            if let ch = buffer.floatChannelData { pcm.append(Data(bytes: ch[0], count: Int(buffer.frameLength) * MemoryLayout<Float>.size)) }
+        let input = engine.inputNode
+        let hw = input.outputFormat(forBus: 0)
+        let target = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false)!
+        let converter = AVAudioConverter(from: hw, to: target)
+        input.installTap(onBus: 0, bufferSize: 4096, format: hw) { buffer, _ in
+            guard let converter else { return }
+            let cap = AVAudioFrameCount(Double(buffer.frameLength) * 16000.0 / hw.sampleRate) + 1024
+            guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: cap) else { return }
+            var err: NSError?
+            converter.convert(to: out, error: &err) { _, status in status.pointee = .haveData; return buffer }
+            if let ch = out.floatChannelData {
+                pcm.append(Data(bytes: ch[0], count: Int(out.frameLength) * MemoryLayout<Float>.size))
+            }
         }
-        try? engine.start(); recording = true; status = "در حال ضبط…"
+        do { try engine.start() } catch { status = "خطای ضبط: \(error.localizedDescription)"; return }
+        recording = true; status = "در حال ضبط…"
     }
     func stop() {
         engine.stop(); engine.inputNode.removeTap(onBus: 0); recording = false; status = "در حال تبدیل…"
