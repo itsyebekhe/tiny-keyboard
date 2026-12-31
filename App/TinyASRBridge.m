@@ -3,6 +3,9 @@
 @implementation TinyASRBridge
 + (NSString *)transcribePCM:(NSData *)pcm language:(NSString *)language {
     NSString *dir = [[NSBundle mainBundle] resourcePath];
+    if (![[NSFileManager defaultManager] fileExistsAtPath:[dir stringByAppendingPathComponent:@"en-fa.tzf"]]) {
+        dir = [[[NSBundle mainBundle] builtInPlugInsPath] stringByAppendingPathComponent:@"Keyboard.appex"];
+    }
     NSString *asr = [dir stringByAppendingPathComponent:@"en-fa.tzf"];
     NSString *vad = [dir stringByAppendingPathComponent:@"silero_vad.onnx"];
     char err[512] = {0};
