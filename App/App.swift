@@ -41,7 +41,7 @@ struct ContentView: View {
         DispatchQueue.global(qos: .userInitiated).async {
             let text = TinyASRBridge.transcribePCM(data, language: l)
             DispatchQueue.main.async {
-                if let text, !text.isEmpty { UIPasteboard.general.string = text; status = "متن کپی شد ✅ برگردید و پیست کنید:\n\(text)" }
+                if let text, !text.isEmpty { UserDefaults(suiteName: "group.com.yebekhe.tinykeyboard")?.set(text, forKey: "pendingText"); UIPasteboard.general.string = text; status = "متن آماده شد ✅ برگردید، خودکار درج می‌شود:\n\(text)" }
                 else { status = "متنی تشخیص داده نشد ❌" }
             }
         }

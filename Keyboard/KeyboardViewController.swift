@@ -9,6 +9,14 @@ final class KeyboardViewController: UIInputViewController {
     private var recording = false
 
     override func viewDidLoad() { super.viewDidLoad(); buildKeyboard() }
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if let d = UserDefaults(suiteName: "group.com.yebekhe.tinykeyboard"),
+           let text = d.string(forKey: "pendingText"), !text.isEmpty {
+            textDocumentProxy.insertText(text + " ")
+            d.removeObject(forKey: "pendingText")
+        }
+    }
 
     private func buildKeyboard() {
         view.subviews.forEach { $0.removeFromSuperview() }
