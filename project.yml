@@ -22,3 +22,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yebekhe.tinykeyboard.keyboard
         INFOPLIST_FILE: Keyboard/Info.plist
+        HEADER_SEARCH_PATHS: Vendor/tinyasr/include
+        LIBRARY_SEARCH_PATHS: Vendor/tinyasr/lib
+        OTHER_LDFLAGS: [-ltinyasr, -lc++, -framework, Security, -framework, SystemConfiguration]
