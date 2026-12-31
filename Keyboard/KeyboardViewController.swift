@@ -70,7 +70,10 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func toggleVoice() {
-        if recording { stopVoice() } else { startVoice() }
+        let lang = isPersian ? "fa" : "en"
+        if let url = URL(string: "tinykeyboard://dictate?lang=\(lang)") {
+            extensionContext?.open(url, completionHandler: nil)
+        }
     }
 
     private func startVoice() {

@@ -1,19 +1,49 @@
 import SwiftUI
 import AVFoundation
-@main struct TinyKeyboardApp: App {
-    var body: some Scene { WindowGroup { ContentView() } }
-}
+@main struct TinyKeyboardApp: App { var body: some Scene { WindowGroup { ContentView() } } }
 struct ContentView: View {
-    @State private var status = "مجوز میکروفون را بدهید، بعد کیبورد را از تنظیمات فعال کنید و Allow Full Access را روشن کنید."
+    @State private var status = "مجوز میکروفون را بدهید، بعد کیبورد را فعال کنید و Allow Full Access را روشن کنید."
+    @State private var lang = "fa"
+    @State private var recording = false
+    @State private var engine = AVAudioEngine()
+    @State private var pcm = Data()
     var body: some View {
         VStack(spacing: 20) {
             Text("TinyKeyboard ⚡").font(.largeTitle.bold())
             Text(status).multilineTextAlignment(.center)
             Button("دادن مجوز میکروفون") {
                 AVAudioSession.sharedInstance().requestRecordPermission { ok in
-                    DispatchQueue.main.async { status = ok ? "مجوز داده شد ✅ حالا کیبورد را فعال کنید." : "مجوز رد شد ❌ از تنظیمات فعالش کنید." }
+                    DispatchQueue.main.async { status = ok ? "مجوز داده شد ✅" : "مجوز رد شد ❌" }
                 }
             }.buttonStyle(.borderedProminent)
+            Button(recording ? "⏹️ توقف و تبدیل" : "🎙️ شروع دیکته") { recording ? stop() : start() }
+                .buttonStyle(.bordered)
         }.padding()
+        .onOpenURL { url in
+            if let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+               let l = q.first(where: { $0.name == "lang" })?.value { lang = l }
+            start()
+        }
+    }
+    func start() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.record, mode: .measurement); try? session.setActive(true)
+        pcm = Data()
+        let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16000, channels: 1, interleaved: false)!
+        engine.inputNode.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
+            if let ch = buffer.floatChannelData { pcm.append(Data(bytes: ch[0], count: Int(buffer.frameLength) * MemoryLayout<Float>.size)) }
+        }
+        try? engine.start(); recording = true; status = "در حال ضبط…"
+    }
+    func stop() {
+        engine.stop(); engine.inputNode.removeTap(onBus: 0); recording = false; status = "در حال تبدیل…"
+        let data = pcm; let l = lang
+        DispatchQueue.global(qos: .userInitiated).async {
+            let text = TinyASRBridge.transcribePCM(data, language: l)
+            DispatchQueue.main.async {
+                if let text, !text.isEmpty { UIPasteboard.general.string = text; status = "متن کپی شد ✅ برگردید و پیست کنید:\n\(text)" }
+                else { status = "متنی تشخیص داده نشد ❌" }
+            }
+        }
     }
 }
