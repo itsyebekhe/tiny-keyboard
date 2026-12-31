@@ -12,7 +12,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private func buildKeyboard() {
         view.subviews.forEach { $0.removeFromSuperview() }
-        view.backgroundColor = UIColor(red: 0.82, green: 0.84, blue: 0.87, alpha: 1)
+        view.backgroundColor = UIColor(red: 0.11, green: 0.11, blue: 0.12, alpha: 1)
         let rows = isPersian
             ? [["ض","ص","ث","ق","ف","غ","ع","ه","خ","ح","ج","چ"],
                ["ش","س","ی","ب","ل","ا","ت","ن","م","ک","گ"],
@@ -56,10 +56,10 @@ final class KeyboardViewController: UIInputViewController {
     private func makeKey(_ title: String, white: Bool, action: @escaping () -> Void) -> UIButton {
         let b = UIButton(type: .custom)
         b.setTitle(title, for: .normal)
-        b.setTitleColor(.black, for: .normal)
+        b.setTitleColor(.white, for: .normal)
         b.titleLabel?.font = .systemFont(ofSize: 22)
-        b.backgroundColor = white ? .white : UIColor(red: 0.68, green: 0.71, blue: 0.76, alpha: 1)
-        b.layer.cornerRadius = 5
+        b.backgroundColor = white ? UIColor(red: 0.22, green: 0.22, blue: 0.24, alpha: 1) : UIColor(red: 0.16, green: 0.16, blue: 0.18, alpha: 1)
+        b.layer.cornerRadius = 9
         b.layer.shadowColor = UIColor.black.cgColor
         b.layer.shadowOpacity = 0.35
         b.layer.shadowOffset = CGSize(width: 0, height: 1)
